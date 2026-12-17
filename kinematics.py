@@ -16,14 +16,22 @@ def inverse(x, y):
     r_sq = x ** 2 + y ** 2
     r = np.sqrt(r_sq)
     if r > L1 + L2 or r < abs(L1 - L2):
-        raise ValueError("unreachable")
+        return []
     c2 = (r_sq - L1 ** 2 - L2 ** 2) / (2 * L1 * L2)
     c2 = np.clip(c2, -1.0, 1.0)
-    q2 = np.arccos(c2)   # 肘上 +acos 分支
-    phi = np.arctan2(y, x)
-    alpha = np.arctan2(L2 * np.sin(q2), L1 + L2 * np.cos(q2))
-    q1 = phi - alpha
-    return np.degrees(q1), np.degrees(q2)
+    solutions = []
+    for sign in [-1,1]:
+        q2 = sign * np.arccos(c2)
+        phi = np.arctan2(y, x)
+        alpha = np.arctan2(L2 * np.sin(q2), L1 + L2 * np.cos(q2))
+        q1 = phi - alpha
+    	
+        q1d = np.degrees(q1) % 360
+        q2d = np.degrees(q2) % 360
+        if 0 <= q1d <= 180 and 0 <= q2d <= 180:
+            solutions.append((q1d, q2d))
+    return solutions
+
 
 if __name__ == "__main__":
     def angle_diff(a, b):
@@ -35,7 +43,9 @@ if __name__ == "__main__":
         q1r = np.random.uniform(0, 180)
         q2r = np.random.uniform(0, 180)
         x, y, _ = forward(q1r, q2r)
-        q1i, q2i = inverse(x, y)
+        sols = inverse(x, y)
+        if len(sols) >= 1:
+            q1i, q2i = sols[0]
         dq1 = angle_diff(q1i, q1r)
         dq2 = angle_diff(q2i, q2r)
         err = np.hypot(dq1, dq2)
