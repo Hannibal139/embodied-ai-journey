@@ -1,5 +1,8 @@
 import numpy as np
 
+L1 = 1.0
+L2 = 1.0
+
 def forward(q1, q2, L1, L2):
     x = L1 * np.cos(q1) + L2 * np.cos(q1 + q2)
     y = L1 * np.sin(q1) + L2 * np.sin(q1 + q2)
